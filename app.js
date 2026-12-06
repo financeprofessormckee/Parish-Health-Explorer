@@ -521,7 +521,7 @@
     var rows = sorted(filtered());
     var head = document.getElementById("rankHead");
     head.innerHTML = "";
-    COLUMNS.forEach(function (c) {
+    COLUMNS.forEach(function (c, i) {
       var th = el("th");
       th.scope = "col";
       var active = sortState.key === c.key;
@@ -540,6 +540,8 @@
         if (sortState.key === c.key) sortState.dir = -sortState.dir;
         else { sortState.key = c.key; sortState.dir = c.type === "text" ? 1 : -1; }
         renderRankings();
+        // the header was rebuilt, so put focus back on this column's new button
+        head.querySelectorAll(".sort-button")[i].focus();
         trackEvent("sort-" + c.key, "Sort by " + c.label);
       });
       th.appendChild(btn);
