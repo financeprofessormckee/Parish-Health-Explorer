@@ -51,3 +51,9 @@ next to the ones around it instead of buried in its own PDF.
 
 Nothing here is estimated or modeled. Where a workbook left a figure blank,
 this tool leaves it blank too.
+
+## Checking the warning flags
+
+Run `node tests/model-tests.cjs` from the repository root. It checks each parish's
+stored flags against its figures and compares the scorecard total with the five
+checklist answers shown for that parish.
