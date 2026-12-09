@@ -24,6 +24,11 @@ or city name and go.
 - **About the numbers**: what each measure means, exactly what the warning
   flags do and don't tell you, and where the data could be imperfect.
 
+## Checking the CSV download
+
+Run `node tests/csv-tests.cjs` from the repository root. The test exercises the
+table filters, sort buttons and CSV download with a small set of example parishes.
+
 ## A word about the flags
 
 The five-flag checklist is a plain count of published warning signs (ran a
