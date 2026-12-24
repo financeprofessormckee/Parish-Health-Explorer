@@ -176,6 +176,24 @@ test("search finds accented parish names when typed without accents", async () =
   }
 });
 
+test("search finds parishes by other common spellings of Saints, Sainte and Mount", async () => {
+  const readCard = await openExplorer(data.parishes);
+  for (const [query, published] of [
+    ["Sts. Peter and Paul", "SS. Peter and Paul"],
+    ["Sts. Cyril and Methodius", "SS. Cyril and Methodius"],
+    ["Sainte Anne", "Ste. Anne"],
+    ["Mt. Carmel", "Mount Carmel"],
+    ["Mt. Clemens", "Mount Clemens"],
+  ]) {
+    const expected = data.parishes.filter((p) => (p.parish_name + " " + p.city).includes(published));
+    assert.ok(expected.length, published + " not in data");
+    const offered = readCard.search(query);
+    for (const p of expected) {
+      assert.ok(offered.includes(p.parish_name), JSON.stringify(query) + " should offer " + p.parish_name);
+    }
+  }
+});
+
 test("a parish link opens that parish's own scorecard, and other fragments do not", async () => {
   const where = (p) => (p.city ? p.city + " \u00b7 " : "") + "Workbook planning area " + p.planning_area.replace("PA", "");
   const novi = data.parishes.find((p) => p.parish_name === "Holy Family Parish" && p.city === "Novi");

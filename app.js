@@ -85,8 +85,9 @@
     return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9 ]+/g, " ")
-      .replace(/\bst\b|\bste\b/g, "saint")
-      .replace(/\bss\b/g, "saints")
+      .replace(/\bst\b|\bste\b|\bsainte\b/g, "saint")
+      .replace(/\bss\b|\bsts\b/g, "saints")
+      .replace(/\bmt\b/g, "mount")
       .replace(/\s+/g, " ").trim();
   }
 
