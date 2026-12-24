@@ -140,3 +140,29 @@ test("CSV follows the filtered table's rows and columns and keeps the raw values
   download.events.click();
   assert.equal(await downloads[1], header);
 });
+
+test("sorting by area puts PA2 before PA10 in the table and the CSV", async () => {
+  const { ids, downloads } = await openTable(["PA10", "PA2", "PA15", "PA1"].map((area) => ({
+    parish_name: `Parish in ${area}`, planning_area: area, at_risk_flags: 0, at_risk_score: 0,
+  })));
+  const sortByArea = () => {
+    const button = ids.get("rankHead").children.map((cell) => cell.children[0]).find(
+      (button) => button.children[0].textContent === "Area "
+    );
+    button.events.click();
+  };
+  const tableAreas = () => ids.get("rankBody").children.map((row) => row.children[1].textContent);
+  const csvAreas = async () => {
+    ids.get("downloadCsv").events.click();
+    const csv = await downloads.at(-1);
+    return csv.split("\r\n").slice(1).map((line) => line.split(",")[1]);
+  };
+
+  sortByArea();
+  assert.deepEqual(tableAreas(), ["PA1", "PA2", "PA10", "PA15"]);
+  assert.deepEqual(await csvAreas(), ["PA1", "PA2", "PA10", "PA15"]);
+
+  sortByArea();
+  assert.deepEqual(tableAreas(), ["PA15", "PA10", "PA2", "PA1"]);
+  assert.deepEqual(await csvAreas(), ["PA15", "PA10", "PA2", "PA1"]);
+});
