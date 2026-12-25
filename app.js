@@ -586,7 +586,10 @@
     var isText = col && col.type === "text";
     return rows.slice().sort(function (a, b) {
       var x = a[sortState.key], y = b[sortState.key];
-      if (isText) return String(x).localeCompare(String(y)) * sortState.dir;
+      // numeric, so PA2 comes before PA10
+      if (isText) {
+        return String(x).localeCompare(String(y), undefined, { numeric: true }) * sortState.dir;
+      }
       // blanks always sort last, whichever direction the column is sorted
       var xn = isNum(x), yn = isNum(y);
       if (!xn && !yn) return 0;
