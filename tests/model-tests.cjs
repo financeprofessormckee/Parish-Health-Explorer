@@ -265,3 +265,29 @@ test("choosing, copying and clearing keep the address in step", async () => {
   assert.equal(readCard.window.location.href, "https://example.test/parish/?ref=note");
   assert.equal(readCard.shown(), null);
 });
+
+test("a net or trend of exactly zero is not shown as a gain", async () => {
+  const readCard = await openExplorer(data.parishes);
+  const finance = readCard.elements.get("filterFinance");
+  finance.value = "surplus";
+  finance.listeners.change();
+  const names = readCard.elements.get("rankBody").children.map((row) => row.children[0].textContent);
+  assert.deepEqual(names.sort(),
+    data.parishes.filter((p) => p.net_fy2425 > 0).map((p) => p.parish_name).sort());
+
+  const example = data.parishes.find((p) => p.net_fy2425 > 0);
+  for (const [value, net, trend] of [
+    [0, "$0", "no change"],
+    [1200, "▲ surplus $1,200", "improving $1,200 a year"],
+    [-1200, "▼ deficit −$1,200", "worsening $1,200 a year"],
+  ]) {
+    const parish = { ...example, net_fy2425: value, net_trend_slope: value };
+    const readOne = await openExplorer([parish]);
+    readOne(parish);
+    const metrics = [...readOne.elements.get("scorecard").descendants()]
+      .filter((node) => node.className === "metric");
+    const shown = (label) => metrics.find((node) => node.children[0].textContent === label).children[1];
+    assert.equal(shown("FY24/25 net").children[0].textContent, net);
+    assert.equal(shown("Three-year net trend").textContent, trend);
+  }
+});

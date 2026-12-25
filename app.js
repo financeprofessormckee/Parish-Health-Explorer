@@ -391,8 +391,8 @@
     var netBadge = el("div", "metric");
     netBadge.appendChild(el("span", "metric__label", "FY24/25 net"));
     var badgeWrap = el("span", "metric__value");
-    var b = el("span", "badge " + (isNum(net) ? (net < 0 ? "badge--bad" : "badge--good") : ""),
-      (isNum(net) ? (net < 0 ? "▼ deficit " : "▲ surplus ") : "") + money(net));
+    var b = el("span", "badge " + (net < 0 ? "badge--bad" : net > 0 ? "badge--good" : ""),
+      (net < 0 ? "▼ deficit " : net > 0 ? "▲ surplus " : "") + money(net));
     badgeWrap.appendChild(b);
     netBadge.appendChild(badgeWrap);
     var noteEl = el("span", "metric__note", vsMedian("net_fy2425", money) || "");
@@ -405,7 +405,8 @@
       netBadge,
       metric("Operating margin", share(p.operating_margin), null),
       metric("Three-year net trend", isNum(p.net_trend_slope)
-        ? (p.net_trend_slope < 0 ? "worsening " : "improving ")
+        ? p.net_trend_slope === 0 ? "no change"
+          : (p.net_trend_slope < 0 ? "worsening " : "improving ")
           + money(Math.abs(p.net_trend_slope)) + " a year"
         : "—", null),
       metric("Collections as a share of revenue", share(p.collections_share), null),
@@ -572,7 +573,7 @@
     return DATA.parishes.filter(function (p) {
       if (area && p.planning_area !== area) return false;
       if (fin === "deficit" && p.deficit_flag !== true) return false;
-      if (fin === "surplus" && p.deficit_flag !== false) return false;
+      if (fin === "surplus" && !(p.net_fy2425 > 0)) return false;
       if (fin === "lowrunway" && p.low_runway_flag !== true) return false;
       if (fin === "nocushion" &&
           !(p.deficit_flag === true && p.low_runway_flag === true)) return false;
