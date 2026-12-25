@@ -150,6 +150,7 @@
 
   // ------------------------------------------------------------------- search
 
+  var MAX_OPTIONS = 40;   // longest list offered under the search box
   var searchState = { matches: [], active: -1, open: false };
 
   function searchMatches(query) {
@@ -159,7 +160,7 @@
     return DATA.parishes.filter(function (p) {
       var hay = normalize(p.parish_name + " " + (p.city || "") + " " + p.planning_area);
       return terms.every(function (t) { return hay.indexOf(t) !== -1; });
-    }).slice(0, 40);
+    });
   }
 
   function closeListbox() {
@@ -171,6 +172,7 @@
     var input = document.getElementById("parishSearch");
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
+    document.getElementById("searchStatus").textContent = "";
   }
 
   function renderListbox(matches) {
@@ -179,10 +181,12 @@
     box.innerHTML = "";
     if (!matches.length) {
       closeListbox();
-      document.getElementById("searchStatus").textContent = "No matching parishes.";
+      if (normalize(input.value)) {
+        document.getElementById("searchStatus").textContent = "No matching parishes.";
+      }
       return;
     }
-    matches.forEach(function (p, i) {
+    matches.slice(0, MAX_OPTIONS).forEach(function (p, i) {
       var li = el("li", "search__option");
       li.id = "parish-opt-" + i;
       li.setAttribute("role", "option");
@@ -201,7 +205,8 @@
     searchState.open = true;
     input.setAttribute("aria-expanded", "true");
     document.getElementById("searchStatus").textContent =
-      matches.length + " matching parish" + (matches.length === 1 ? "" : "es") + ".";
+      matches.length + " matching parish" + (matches.length === 1 ? "" : "es") + "."
+      + (matches.length > MAX_OPTIONS ? " The first " + MAX_OPTIONS + " are listed." : "");
   }
 
   function setActive(i) {
@@ -285,7 +290,8 @@
         setActive(searchState.active + 1);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setActive(searchState.active - 1);
+        // from the input itself, Up goes to the last option
+        setActive(searchState.active < 0 ? -1 : searchState.active - 1);
       } else if (e.key === "Enter") {
         if (searchState.open) {
           e.preventDefault();

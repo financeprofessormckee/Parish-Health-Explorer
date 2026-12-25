@@ -22,6 +22,11 @@ class Element {
   removeAttribute(name) { delete this[name]; }
   addEventListener(event, listener) { this.listeners[event] = listener; }
   focus() {}
+  // The search keys look up the listbox's options.
+  querySelectorAll(selector) {
+    assert.equal(selector, ".search__option");
+    return this.children;
+  }
   *descendants() {
     for (const child of this.children) {
       yield child;
@@ -174,6 +179,37 @@ test("search finds accented parish names when typed without accents", async () =
   for (const query of ["andre bessette", "St Andre Bessette", "saint andré", "  ANDRE  "]) {
     assert.ok(readCard.search(query).includes(name), JSON.stringify(query) + " should offer " + name);
   }
+});
+
+test("the search status gives the real number of matches and never a stale one", async () => {
+  const readCard = await openExplorer(data.parishes);
+  const said = () => readCard.elements.get("searchStatus").textContent;
+  const named = data.parishes.filter((p) => /parish/i.test(p.parish_name + " " + p.city)).length;
+  assert.ok(named > 40, "more names contain Parish than the list shows");
+  assert.equal(readCard.search("parish").length, 40);
+  assert.equal(said(), named + " matching parishes. The first 40 are listed.");
+  readCard.search("andre bessette");
+  assert.equal(said(), "1 matching parish.");
+  readCard.search("zzz");
+  assert.equal(said(), "No matching parishes.");
+  readCard.search("");
+  assert.equal(said(), "", "emptying the box is not a failed search");
+  readCard.search("andre bessette");
+  readCard.elements.get("searchClear").listeners.click();
+  assert.equal(said(), "", "Clear removes the old count");
+});
+
+test("the arrow keys wrap around the search list", async () => {
+  const readCard = await openExplorer(data.parishes);
+  const search = readCard.elements.get("parishSearch");
+  const press = (key) => {
+    search.listeners.keydown({ key, preventDefault() {} });
+    return search["aria-activedescendant"];
+  };
+  const last = "parish-opt-" + (readCard.search("divine").length - 1);
+  assert.equal(press("ArrowUp"), last, "the first Up goes to the last option");
+  assert.equal(press("ArrowDown"), "parish-opt-0");
+  assert.equal(press("ArrowUp"), last);
 });
 
 test("a parish link opens that parish's own scorecard, and other fragments do not", async () => {
