@@ -218,6 +218,7 @@ a { color: var(--accent); }
   color: var(--text);
   font: inherit;
 }
+#parishSearch::placeholder { color: var(--text-muted); opacity: 1; }
 
 .search__clear {
   min-height: 44px;
@@ -258,6 +259,14 @@ a { color: var(--accent); }
 }
 .search__option .muted { color: var(--text-muted); font-size: 0.9rem; }
 .search__option[aria-selected="true"] .muted { color: var(--accent-text); }
+
+/* High-contrast modes drop the background above, so outline the active option. */
+@media (forced-colors: active) {
+  .search__option[aria-selected="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}
 
 /* ------------------------------------------------------------- scorecard */
 
