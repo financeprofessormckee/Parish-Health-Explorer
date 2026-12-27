@@ -300,3 +300,16 @@ test("a net or trend of exactly zero is not shown as a gain", async () => {
     assert.equal(shown("Three-year net trend").textContent, trend);
   }
 });
+
+test("the sacrament card names the years its workbook compares", async () => {
+  const readCard = await openExplorer(data.parishes);
+  for (const [code, heading] of [
+    ["100", "Change over the decade (2015–2024)"],
+    ["465", "Change (2017–2024)"],
+    ["532", "Change (2020–2024)"],
+  ]) {
+    readCard(data.parishes.find((p) => p.parish_code === code));
+    const text = [...readCard.elements.get("scorecard").descendants()].map((node) => node.textContent);
+    assert.ok(text.includes(heading), code + " " + heading);
+  }
+});

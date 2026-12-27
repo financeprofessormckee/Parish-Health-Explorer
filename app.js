@@ -471,8 +471,10 @@
         + "territorial boundary versus farther out.") : null,
     ]));
 
-    // --- decade change
-    grid.appendChild(card("Change over the decade (2015–2024)", [
+    // --- sacrament trends; a parish without 2015 figures compares a shorter period
+    var period = (p.trend_period || "").replace("-", "–");
+    grid.appendChild(card(period === "2015–2024" ? "Change over the decade (2015–2024)"
+      : period ? "Change (" + period + ")" : "Change over time", [
       metric("Funerals", signedPct(p.funerals_pct_change), null),
       metric("Infant and minor baptisms", signedPct(p.baptisms_pct_change), null),
       metric("Marriages", signedPct(p.marriages_pct_change), null),
