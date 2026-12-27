@@ -146,7 +146,9 @@ test("stored flags and scorecard agree with the figures for every parish", async
     const raised = Object.values(card.flags).filter((value) => value === "yes").length;
     assert.equal(card.raised, raised, name + " raised checklist rows");
     assert.equal(p.at_risk_flags, card.raised, name + " stored count");
-    assert.equal(card.summary, raised + " of 5", name + " displayed count");
+    const unknown = Object.values(card.flags).filter((value) => value === "not known").length;
+    const suffix = unknown ? " · " + unknown + " not known" : "";
+    assert.equal(card.summary, raised + " of 5" + suffix, name + " displayed count");
   }
 });
 
@@ -161,7 +163,11 @@ test("zero baptisms and unknown runway remain distinct from ties and no cash bur
     ...tied, parish_name: "Unknown Runway Parish",
     funerals: 1, avg_net_3yr: -1, at_risk_flags: 1,
   };
-  const readCard = await openExplorer([tied, unknownRunway]);
+  const twoUnknown = {
+    ...tied, parish_name: "Two Unknown Parish", deficit_flag: true,
+    funerals: null, low_utilization_flag: undefined, at_risk_flags: 1,
+  };
+  const readCard = await openExplorer([tied, unknownRunway, twoUnknown]);
   const first = readCard(tied);
   assert.equal(first.flags["More funerals than baptisms"], "no");
   assert.equal(first.flags["Under five years of cash"], "no");
@@ -169,7 +175,10 @@ test("zero baptisms and unknown runway remain distinct from ties and no cash bur
   const second = readCard(unknownRunway);
   assert.equal(second.flags["More funerals than baptisms"], "yes");
   assert.equal(second.flags["Under five years of cash"], "not known");
-  assert.equal(second.summary, "1 of 5");
+  assert.equal(second.summary, "1 of 5 · 1 not known");
+  const third = readCard(twoUnknown);
+  assert.equal(third.flags["Under five years of cash"], "no");
+  assert.equal(third.summary, "1 of 5 · 2 not known");
 });
 
 test("search finds accented parish names when typed without accents", async () => {

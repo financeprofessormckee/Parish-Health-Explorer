@@ -498,9 +498,11 @@
           : null],
     ];
     var list = el("ul", "flag-list");
+    var unknown = 0;
     flags.forEach(function (f) {
       var yes = f[1] === true;
       var known = f[1] !== null && f[1] !== undefined;
+      if (!known) unknown++;
       var li = el("li", "flag " + (yes ? "flag--yes" : known ? "flag--no" : ""));
       li.appendChild(el("span", "flag__mark", known ? (yes ? "✗" : "✓") : "?"));
       li.appendChild(el("span", null,
@@ -510,7 +512,8 @@
     var risk = el("section", "card");
     risk.appendChild(el("h3", null, "Distress signals"));
     risk.appendChild(list);
-    risk.appendChild(metric("Flags raised", p.at_risk_flags + " of 5", null));
+    risk.appendChild(metric("Flags raised", p.at_risk_flags + " of 5" +
+      (unknown ? " · " + unknown + " not known" : ""), null));
     risk.appendChild(el("p", "metric__note",
       "A count of published warning signs, not a prediction about this parish's future. "
       + "See “About the numbers”."));
