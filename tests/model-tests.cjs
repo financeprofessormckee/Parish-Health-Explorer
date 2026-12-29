@@ -221,6 +221,22 @@ test("the arrow keys wrap around the search list", async () => {
   assert.equal(press("ArrowUp"), last);
 });
 
+test("editing a search clears the previous keyboard selection before Enter", async () => {
+  const readCard = await openExplorer(data.parishes);
+  const search = readCard.elements.get("parishSearch");
+  const press = (key) => search.listeners.keydown({ key, preventDefault() {} });
+
+  readCard.search("St Joseph");
+  press("ArrowDown");
+  press("ArrowDown");
+  assert.equal(search["aria-activedescendant"], "parish-opt-1");
+  assert.deepEqual(readCard.search("St Joseph Erie"), ["St. Joseph Parish"]);
+  assert.equal(search["aria-activedescendant"], undefined);
+  press("Enter");
+  assert.deepEqual(readCard.shown(), ["St. Joseph Parish", "Erie · Workbook planning area 5"]);
+  assert.equal(readCard.window.location.hash, "#parish=466");
+});
+
 test("search finds parishes by other common spellings of Saints, Sainte and Mount", async () => {
   const readCard = await openExplorer(data.parishes);
   for (const [query, published] of [

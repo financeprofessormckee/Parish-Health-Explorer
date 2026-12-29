@@ -187,6 +187,9 @@
       }
       return;
     }
+    // An option's position can refer to a different parish after an edit.
+    searchState.active = -1;
+    input.removeAttribute("aria-activedescendant");
     matches.slice(0, MAX_OPTIONS).forEach(function (p, i) {
       var li = el("li", "search__option");
       li.id = "parish-opt-" + i;
